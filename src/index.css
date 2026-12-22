@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-primary: #111111;
+  --color-on-primary: #ffffff;
+  --color-secondary: #d8cfc2;
+  --color-on-secondary: #111111;
+  --color-surface: #ffffff;
+  --color-on-surface: #111111;
+  --color-surface-warm: #f4f2ee;
+  --color-on-surface-warm: #111111;
+  --color-surface-dark: #111111;
+  --color-on-surface-dark: #ffffff;
+  --color-muted: #77736d;
+  --color-accent: #d8cfc2;
+  --color-on-accent: #111111;
+  --color-outline: #eaeaea;
+  --color-outline-warm: #d8cfc2;
+  --color-success: #2e6f40;
+  --color-on-success: #ffffff;
+  --color-error: #b3261e;
+  --color-on-error: #ffffff;
+
+  /* Typography */
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-headline: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-title: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-label: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Timing */
+  --ease-state: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+  }
+
+  /* Custom refined scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f4f2ee;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c8bcae;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #9c9387;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Ritam Dental",
+  "description": "Personalised, modern dental care in T. Nagar, Chennai — thoughtfully crafted around comfort, precision, and lasting smiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
