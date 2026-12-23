@@ -24,8 +24,8 @@ export interface ClinicVideoReel {
 }
 
 export const DR_SNEHA_MEDIA = {
-  portrait: '/assets/aistudio/WhatsApp_Image_2026-12-23_at_2.32.37_PM_7f8c232d.jpeg',
-  awardCandid: '/assets/aistudio/WhatsApp_Image_2026-12-23_at_2.32.37_PM__1__5b7186d5.jpeg',
+  portrait: '/images/doctors/dr-sneha-devarakonda.jpeg',
+  awardCandid: '/images/doctors/dr-sneha-star-summit-2025.jpeg',
   name: 'Dr. Sneha Devarakonda',
   role: 'Orthodontist — Ritam Dental',
   awardNote: '1st Place · 12th STAR Summit 2025, Saveetha Dental College',
@@ -142,7 +142,7 @@ export const ORTHODONTIC_SLIDES: OrthodonticSlide[] = [
 export const CLINIC_REELS: ClinicVideoReel[] = [
   {
     id: 'what-orthodontist-does',
-    src: '/assets/aistudio/WhatsApp_Video_2026-12-23_at_2.35.23_PM_06f7d590.mp4',
+    src: '/videos/what-does-an-orthodontist-do.mp4',
     title: 'What Does an Orthodontist Do?',
     caption:
       'Alignment, how upper and lower teeth meet, chewing function, and children’s teeth eruption checks.',
@@ -150,7 +150,7 @@ export const CLINIC_REELS: ClinicVideoReel[] = [
   },
   {
     id: 'plaque-disclosing',
-    src: '/assets/aistudio/WhatsApp_Video_2026-12-23_at_2.17.39_PM_a0efda90.mp4',
+    src: '/videos/spotting-missed-brushing-areas.mp4',
     title: 'Spotting Missed Brushing Areas',
     caption:
       'How chewable plaque-disclosing tablets help kids and adults see where extra brushing is needed.',
@@ -158,7 +158,7 @@ export const CLINIC_REELS: ClinicVideoReel[] = [
   },
   {
     id: 'overbrushing',
-    src: '/assets/aistudio/WhatsApp_Video_2026-12-23_at_2.13.20_PM_6882a980.mp4',
+    src: '/videos/overbrushing-bleeding-gums.mp4',
     title: 'Overbrushing & Bleeding Gums',
     caption:
       'Why gentle brushing with a soft-bristle toothbrush for two minutes twice a day protects gums.',
@@ -166,7 +166,7 @@ export const CLINIC_REELS: ClinicVideoReel[] = [
   },
   {
     id: 'clinic-tour',
-    src: '/assets/aistudio/WhatsApp_Video_2026-12-23_at_2.37.26_PM_54643a61.mp4',
+    src: '/videos/inside-ritam-dental.mp4',
     title: 'Inside Ritam Dental',
     caption:
       'A quick walk-through of our T. Nagar clinic space, treatment suite, and recognition wall.',

@@ -70,15 +70,17 @@ export const CLINIC = {
 } as const;
 
 export const IMAGES = {
-  heroWoman: '/src/assets/images/hero_smiling_woman_1797937754034.jpg',
-  heroDentistExam: '/src/assets/images/hero_dentist_exam_1797938173087.jpg',
-  treatmentSuite: '/src/assets/images/dental_treatment_suite_1797937753906.jpg',
-  clinicInterior: '/src/assets/images/hero_clinic_interior_1797937755187.jpg',
-  treatmentAligners: '/src/assets/images/treatment_featured_aligners_1797938176710.jpg',
-  sterileCraft: '/src/assets/images/clinic_sterile_craft_1797938176881.jpg',
-  doctorAnanya: '/src/assets/images/doctor_ananya_1797937755543.jpg',
-  doctorVikram: '/src/assets/images/doctor_vikram_1797937755917.jpg',
-  doctorMeera: '/src/assets/images/doctor_meera_1797937756685.jpg',
+  heroWoman: '/images/gallery/hero-smiling-woman.jpg',
+  heroDentistExam: '/images/treatments/digital-dental-exam.jpg',
+  treatmentSuite: '/images/treatments/dental-treatment-suite.jpg',
+  clinicInterior: '/images/clinic/clinic-interior.jpg',
+  treatmentAligners: '/images/treatments/clear-aligners.jpg',
+  sterileCraft: '/images/clinic/sterile-craft.jpg',
+  doctorAnanya: '/images/doctors/dr-ananya-krishnan.jpg',
+  doctorVikram: '/images/doctors/dr-vikram-sundaram.jpg',
+  doctorMeera: '/images/doctors/dr-meera-natarajan.jpg',
+  doctorSneha: '/images/doctors/dr-sneha-devarakonda.jpeg',
+  doctorSnehaAward: '/images/doctors/dr-sneha-star-summit-2025.jpeg',
 } as const;
 
 export const NAV_LINKS: { route: PageRoute; label: string }[] = [
@@ -242,7 +244,7 @@ export const DOCTORS: Doctor[] = [
     specialty: 'Orthodontics',
     focusShort: 'Braces, Aligners & Bite Guidance',
     bio: 'Orthodontist at Ritam Dental focused on tooth alignment, bite and chewing function, children’s teeth eruption assessment, and oral hygiene guidance. 1st Place, 12th STAR Summit 2025 (Saveetha Dental College).',
-    image: '/assets/aistudio/WhatsApp_Image_2026-12-23_at_2.32.37_PM_7f8c232d.jpeg',
+    image: IMAGES.doctorSneha,
     imagePosition: 'object-top',
     recommendedTreatment: 'Dental Braces',
   },
