@@ -6,6 +6,7 @@ interface ImageWithFallbackProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  eager?: boolean;
 }
 
 export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
@@ -13,6 +14,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
   alt,
   className = '',
   fallbackTitle,
+  eager = false,
 }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -38,7 +40,7 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
     />
   );
 };

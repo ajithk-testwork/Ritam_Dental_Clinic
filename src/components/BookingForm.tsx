@@ -1,6 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { AppointmentRequest, CLINIC, TREATMENTS } from '../data/clinic';
+import { buildAppointmentRequest, validateBookingDraft } from '../utils/booking';
+import {
+  EASE_SMOOTH,
+  gsap,
+  prefersReducedMotion,
+  useGSAP,
+} from '../utils/gsapMotion';
+import { MagneticCta } from './MagneticCta';
 
 interface BookingFormProps {
   title?: string;
@@ -25,6 +33,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   showInlinePhone = false,
   onSubmitted,
 }) => {
+  const formRef = useRef<HTMLFormElement>(null);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [treatment, setTreatment] = useState(
@@ -47,41 +56,47 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     }
   }, [initialMessage]);
 
+  useGSAP(
+    () => {
+      if (!formRef.current || prefersReducedMotion()) return;
+      const fields = formRef.current.querySelectorAll<HTMLElement>(
+        '[data-booking-field]'
+      );
+      if (!fields.length) return;
+      gsap.fromTo(
+        fields,
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.72,
+          stagger: 0.065,
+          ease: EASE_SMOOTH,
+          scrollTrigger: {
+            trigger: formRef.current,
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: formRef }
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    const trimmedName = fullName.trim();
-    const digitsOnly = phone.replace(/\D/g, '');
-
-    if (trimmedName.length < 2) {
-      setError('Please enter your full name.');
+    const draft = { fullName, phone, treatment, date, message };
+    const validationError = validateBookingDraft(draft);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    if (digitsOnly.length < 8) {
-      setError('Please enter a valid contact phone number.');
-      return;
-    }
-
-    if (!date) {
-      setError('Please choose your preferred appointment date.');
-      return;
-    }
-
-    const refId = `RD-${String(Math.floor(1000 + Math.random() * 9000))}`;
-    const newRequest: AppointmentRequest = {
-      id: refId,
-      fullName: trimmedName,
-      phone: phone.trim(),
-      treatment,
-      date,
-      message: message.trim(),
-      createdAt: new Date().toISOString(),
-    };
-
+    const newRequest = buildAppointmentRequest(draft);
     onSubmitted(newRequest);
-    setConfirmationRef(refId);
+    setConfirmationRef(newRequest.id);
     setFullName('');
     setPhone('');
     setDate('');
@@ -90,19 +105,23 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="bg-surface border border-outline rounded-2xl p-6 sm:p-8 md:p-12 flex flex-col gap-6"
+      className="bg-surface border border-outline rounded-[28px] p-6 sm:p-10 md:p-12 flex flex-col gap-6"
     >
       {title && (
-        <h2 className="font-headline text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface">
+        <h2
+          data-booking-field
+          className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface"
+        >
           {title}
         </h2>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <label className="flex flex-col gap-2">
-          <span className="font-label text-sm font-semibold text-on-surface">
+        <label data-booking-field className="flex flex-col gap-2">
+          <span className="font-label text-xs font-semibold tracking-[0.06em] text-on-surface">
             Full Name
           </span>
           <input
@@ -112,12 +131,12 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Enter your full name"
-            className="w-full rounded-lg bg-surface border border-outline px-4 py-3.5 font-body text-sm sm:text-base text-on-surface placeholder:text-muted/75 focus:border-primary focus:outline-none transition-colors"
+            className="w-full rounded-none bg-transparent border-0 border-b border-outline px-0 py-3 font-body text-sm sm:text-base text-on-surface placeholder:text-muted/70 focus:border-primary focus:outline-none transition-colors"
           />
         </label>
 
-        <label className="flex flex-col gap-2">
-          <span className="font-label text-sm font-semibold text-on-surface">
+        <label data-booking-field className="flex flex-col gap-2">
+          <span className="font-label text-xs font-semibold tracking-[0.06em] text-on-surface">
             Phone Number
           </span>
           <input
@@ -128,21 +147,21 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={CLINIC.phone}
-            className="w-full rounded-lg bg-surface border border-outline px-4 py-3.5 font-body text-sm sm:text-base text-on-surface placeholder:text-muted/75 focus:border-primary focus:outline-none transition-colors tabular-nums"
+            className="w-full rounded-none bg-transparent border-0 border-b border-outline px-0 py-3 font-body text-sm sm:text-base text-on-surface placeholder:text-muted/70 focus:border-primary focus:outline-none transition-colors tabular-nums"
           />
         </label>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <label className="flex flex-col gap-2">
-          <span className="font-label text-sm font-semibold text-on-surface">
+        <label data-booking-field className="flex flex-col gap-2">
+          <span className="font-label text-xs font-semibold tracking-[0.06em] text-on-surface">
             Select Treatment
           </span>
           <select
             name="treatment"
             value={treatment}
             onChange={(e) => setTreatment(e.target.value)}
-            className="w-full rounded-lg bg-surface border border-outline px-4 py-3.5 font-body text-sm sm:text-base text-on-surface focus:border-primary focus:outline-none transition-colors"
+            className="w-full rounded-none bg-transparent border-0 border-b border-outline px-0 py-3 font-body text-sm sm:text-base text-on-surface focus:border-primary focus:outline-none transition-colors"
           >
             {TREATMENTS.map((item) => (
               <option key={item.id} value={item.title}>
@@ -152,8 +171,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           </select>
         </label>
 
-        <label className="flex flex-col gap-2">
-          <span className="font-label text-sm font-semibold text-on-surface">
+        <label data-booking-field className="flex flex-col gap-2">
+          <span className="font-label text-xs font-semibold tracking-[0.06em] text-on-surface">
             Preferred Date
           </span>
           <input
@@ -163,29 +182,29 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             min={getTodayDateString()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded-lg bg-surface border border-outline px-4 py-3.5 font-body text-sm sm:text-base text-on-surface focus:border-primary focus:outline-none transition-colors tabular-nums"
+            className="w-full rounded-none bg-transparent border-0 border-b border-outline px-0 py-3 font-body text-sm sm:text-base text-on-surface focus:border-primary focus:outline-none transition-colors tabular-nums"
           />
         </label>
       </div>
 
-      <label className="flex flex-col gap-2">
-        <span className="font-label text-sm font-semibold text-on-surface">
+      <label data-booking-field className="flex flex-col gap-2">
+        <span className="font-label text-xs font-semibold tracking-[0.06em] text-on-surface">
           Message
         </span>
         <textarea
           name="message"
-          rows={title ? 4 : 3}
+          rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tell us briefly about your dental concern or preferred time..."
-          className="w-full rounded-lg bg-surface border border-outline px-4 py-3.5 font-body text-sm sm:text-base text-on-surface placeholder:text-muted/75 focus:border-primary focus:outline-none transition-colors resize-y"
+          className="w-full rounded-none bg-transparent border-0 border-b border-outline px-0 py-3 font-body text-sm sm:text-base text-on-surface placeholder:text-muted/70 focus:border-primary focus:outline-none transition-colors resize-y"
         />
       </label>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg bg-red-50 border border-error/25 px-4 py-3 flex items-center gap-2.5 text-error text-sm font-medium"
+          className="rounded-xl bg-red-50 border border-error/25 px-4 py-3 flex items-center gap-2.5 text-error text-sm font-medium"
         >
           <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
@@ -193,7 +212,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       )}
 
       <div
-        className={`flex flex-col sm:flex-row gap-4 pt-2 ${
+        data-booking-field
+        className={`flex flex-col sm:flex-row gap-4 pt-3 ${
           showInlinePhone
             ? 'sm:items-center sm:justify-between'
             : 'sm:justify-end'
@@ -207,18 +227,19 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             Or call us directly at {CLINIC.phone}
           </a>
         )}
-        <button
+        <MagneticCta
           type="submit"
-          className="inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-8 py-3.5 font-label text-sm font-semibold cursor-pointer transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+          cursorLabel="Send"
+          className="inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-9 py-3.5 font-label text-sm font-semibold cursor-pointer transition-opacity duration-200 hover:opacity-90"
         >
           Book Appointment
-        </button>
+        </MagneticCta>
       </div>
 
       {confirmationRef && (
         <div
           role="status"
-          className="rounded-xl bg-surface-warm border border-outline-warm p-4 sm:p-5 flex items-start gap-3"
+          className="rounded-2xl bg-surface-warm border border-outline-warm p-4 sm:p-5 flex items-start gap-3"
         >
           <CheckCircle2
             className="w-5 h-5 text-success shrink-0 mt-0.5"

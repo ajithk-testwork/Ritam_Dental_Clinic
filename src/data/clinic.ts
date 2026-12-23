@@ -234,6 +234,18 @@ export const DOCTORS: Doctor[] = [
     imagePosition: 'object-top',
     recommendedTreatment: 'Clear Aligners',
   },
+  {
+    id: 'sneha-devarakonda',
+    name: 'Dr. Sneha Devarakonda',
+    shortName: 'Dr. Sneha',
+    credentials: 'Orthodontist — Ritam Dental',
+    specialty: 'Orthodontics',
+    focusShort: 'Braces, Aligners & Bite Guidance',
+    bio: 'Orthodontist at Ritam Dental focused on tooth alignment, bite and chewing function, children’s teeth eruption assessment, and oral hygiene guidance. 1st Place, 12th STAR Summit 2025 (Saveetha Dental College).',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-23_at_2.32.37_PM_7f8c232d.jpeg',
+    imagePosition: 'object-top',
+    recommendedTreatment: 'Dental Braces',
+  },
 ];
 
 export const WHY_CHOOSE_ITEMS = [

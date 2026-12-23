@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, PageRoute } from '../data/clinic';
+import { gsap, EASE_CINEMATIC, prefersReducedMotion, useGSAP } from '../utils/gsapMotion';
 import { BrandLogo } from './BrandLogo';
-import { EASE_EDITORIAL, MagneticButton } from './MotionPrimitives';
+import { MagneticCta } from './MagneticCta';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -16,18 +17,73 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   onBookClick,
 }) => {
+  const headerRef = useRef<HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 12);
+      setScrolled(window.scrollY > 16);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      const scope = headerRef.current;
+      if (!scope) return;
+
+      const tl = gsap.timeline({ defaults: { ease: EASE_CINEMATIC } });
+
+      // Logo enters LEFT → RIGHT (1.4s)
+      tl.fromTo(
+        '[data-nav-logo]',
+        { x: -24, opacity: 0 },
+        { x: 0, opacity: 1, duration: 1.4, ease: 'expo.out', clearProps: 'transform' },
+        0.1
+      );
+
+      // Navbar links enter with smooth mixed-direction stagger (1.2s)
+      const links = scope.querySelectorAll<HTMLElement>('[data-nav-link]');
+      const linkOffsets: Array<{ x: number; y: number }> = [
+        { x: -14, y: 0 },
+        { x: 0, y: -12 },
+        { x: 0, y: 12 },
+        { x: 0, y: -12 },
+        { x: 0, y: 12 },
+        { x: 14, y: 0 },
+      ];
+      links.forEach((link, idx) => {
+        const offset = linkOffsets[idx % linkOffsets.length];
+        tl.fromTo(
+          link,
+          { x: offset.x, y: offset.y, opacity: 0 },
+          {
+            x: 0,
+            y: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          0.22 + idx * 0.08
+        );
+      });
+
+      // Right CTA enters RIGHT → LEFT (1.35s)
+      tl.fromTo(
+        '[data-nav-cta]',
+        { x: 24, opacity: 0 },
+        { x: 0, opacity: 1, duration: 1.35, ease: 'power3.out', clearProps: 'transform' },
+        0.42
+      );
+    },
+    { scope: headerRef }
+  );
 
   const handleLinkClick = (route: PageRoute) => {
     setMobileOpen(false);
@@ -36,47 +92,40 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
+      ref={headerRef}
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
           ? 'bg-surface/92 backdrop-blur-md border-b border-outline shadow-[0_2px_20px_rgba(17,17,17,0.04)]'
           : 'bg-surface border-b border-outline/70'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-8">
-        <motion.button
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-8">
+        <button
           type="button"
+          data-nav-logo
           onClick={() => handleLinkClick('home')}
-          initial={reduced ? undefined : { opacity: 0, x: -10 }}
-          animate={reduced ? undefined : { opacity: 1, x: 0 }}
-          transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
           className="flex items-center shrink-0 cursor-pointer"
           aria-label="Ritam Dental Home"
         >
           <BrandLogo variant="light" />
-        </motion.button>
+        </button>
 
         <nav
           className="hidden lg:flex items-center gap-7"
           aria-label="Primary Navigation"
         >
-          {NAV_LINKS.map((item, idx) => {
+          {NAV_LINKS.map((item) => {
             const isActive = currentRoute === item.route;
             return (
-              <motion.button
+              <button
                 key={item.route}
                 type="button"
+                data-nav-link
                 onClick={() => handleLinkClick(item.route)}
-                initial={reduced ? undefined : { opacity: 0, y: -8 }}
-                animate={reduced ? undefined : { opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.55,
-                  delay: 0.08 + idx * 0.045,
-                  ease: EASE_EDITORIAL,
-                }}
-                className={`relative font-label text-sm font-medium pb-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
+                className={`relative font-label text-sm pb-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
                   isActive
                     ? 'text-on-surface font-semibold'
-                    : 'text-muted hover:text-on-surface'
+                    : 'text-muted font-medium hover:text-on-surface'
                 }`}
               >
                 {item.label}
@@ -87,18 +136,14 @@ export const Header: React.FC<HeaderProps> = ({
                     className="absolute left-0 right-0 bottom-0 h-[1.5px] bg-primary"
                   />
                 )}
-              </motion.button>
+              </button>
             );
           })}
         </nav>
 
-        <motion.div
-          initial={reduced ? undefined : { opacity: 0, x: 10 }}
-          animate={reduced ? undefined : { opacity: 1, x: 0 }}
-          transition={{ duration: 0.65, delay: 0.25, ease: EASE_EDITORIAL }}
-          className="flex items-center gap-3 shrink-0"
-        >
-          <MagneticButton
+        <div data-nav-cta className="flex items-center gap-3 shrink-0">
+          <MagneticCta
+            cursorLabel="Book"
             onClick={() => {
               setMobileOpen(false);
               onBookClick();
@@ -106,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="hidden sm:inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-6 py-2.5 font-label text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-opacity duration-200 hover:opacity-90"
           >
             Book Appointment
-          </MagneticButton>
+          </MagneticCta>
 
           <button
             type="button"
@@ -121,7 +166,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Menu className="w-5 h-5" aria-hidden="true" />
             )}
           </button>
-        </motion.div>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -130,7 +175,7 @@ export const Header: React.FC<HeaderProps> = ({
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
             animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+            transition={{ duration: 0.22 }}
             className="lg:hidden bg-surface border-t border-outline px-6 py-6 shadow-sm"
           >
             <nav className="flex flex-col gap-3" aria-label="Mobile Navigation">

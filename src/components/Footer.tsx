@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowUpRight, Camera } from 'lucide-react';
 import { CLINIC, PageRoute } from '../data/clinic';
+import {
+  EASE_SMOOTH,
+  gsap,
+  prefersReducedMotion,
+  useGSAP,
+} from '../utils/gsapMotion';
 import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
@@ -16,11 +22,59 @@ const FOOTER_TREATMENTS = [
 ];
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const footerRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (!footerRef.current || prefersReducedMotion()) return;
+      const cols = footerRef.current.querySelectorAll<HTMLElement>('[data-footer-col]');
+      if (!cols.length) return;
+      gsap.fromTo(
+        cols,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.3,
+          stagger: 0.12,
+          ease: EASE_SMOOTH,
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: 'top 86%',
+            once: true,
+          },
+        }
+      );
+
+      const wordmark = footerRef.current.querySelector<HTMLElement>('[data-footer-wordmark]');
+      if (wordmark) {
+        gsap.fromTo(
+          wordmark,
+          { yPercent: 55, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.65,
+            ease: 'power4.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: wordmark,
+              start: 'top 92%',
+              once: true,
+            },
+          }
+        );
+      }
+    },
+    { scope: footerRef }
+  );
+
   return (
-    <footer className="bg-surface-dark text-on-surface-dark pt-20 pb-12">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+    <footer ref={footerRef} className="bg-surface-dark text-on-surface-dark pt-20 pb-12">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-white/15">
-          <div className="lg:col-span-4 flex flex-col gap-5 items-start">
+          <div data-footer-col className="lg:col-span-4 flex flex-col gap-5 items-start">
             <button
               type="button"
               onClick={() => onNavigate('home')}
@@ -43,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </button>
           </div>
 
-          <div className="lg:col-span-2 flex flex-col gap-4">
+          <div data-footer-col className="lg:col-span-2 flex flex-col gap-4">
             <h3 className="font-label text-xs font-semibold tracking-wide text-secondary">
               Quick Links
             </h3>
@@ -68,7 +122,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </ul>
           </div>
 
-          <div className="lg:col-span-3 flex flex-col gap-4">
+          <div data-footer-col className="lg:col-span-3 flex flex-col gap-4">
             <h3 className="font-label text-xs font-semibold tracking-wide text-secondary">
               Treatments
             </h3>
@@ -87,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </ul>
           </div>
 
-          <div className="lg:col-span-3 flex flex-col gap-4">
+          <div data-footer-col className="lg:col-span-3 flex flex-col gap-4">
             <h3 className="font-label text-xs font-semibold tracking-wide text-secondary">
               Contact
             </h3>
@@ -119,6 +173,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-body text-sm text-secondary">{CLINIC.copyright}</p>
           <p className="font-body text-sm text-secondary">{CLINIC.area}</p>
+        </div>
+
+        <div className="mt-8 overflow-hidden select-none pointer-events-none" aria-hidden="true">
+          <p
+            data-footer-wordmark
+            className="font-display font-extrabold uppercase tracking-[-0.055em] leading-[0.82] text-center text-[clamp(3rem,12vw,10.5rem)] text-white/[0.06] whitespace-nowrap will-change-transform"
+          >
+            {CLINIC.upperName}
+          </p>
         </div>
       </div>
     </footer>

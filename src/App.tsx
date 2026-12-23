@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AppointmentRequest, PageRoute } from './data/clinic';
+import { parseHashRoute } from './utils/booking';
+import { ScrollTrigger } from './utils/gsapMotion';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { ScrollProgress } from './components/ScrollProgress';
+import { CustomCursor } from './components/CustomCursor';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { TreatmentsPage } from './pages/TreatmentsPage';
@@ -12,25 +16,6 @@ import { ContactPage } from './pages/ContactPage';
 import { EASE_EDITORIAL } from './components/MotionPrimitives';
 
 const STORAGE_KEY = 'ritam_dental_appointments_v1';
-
-const VALID_ROUTES: PageRoute[] = [
-  'home',
-  'about',
-  'treatments',
-  'doctors',
-  'gallery',
-  'contact',
-];
-
-function parseHashRoute(): { route: PageRoute; sectionId?: string } {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!raw) return { route: 'home' };
-  const [first, second] = raw.split('/');
-  if (VALID_ROUTES.includes(first as PageRoute)) {
-    return { route: first as PageRoute, sectionId: second || undefined };
-  }
-  return { route: 'home' };
-}
 
 function loadAppointments(): AppointmentRequest[] {
   try {
@@ -45,10 +30,10 @@ function loadAppointments(): AppointmentRequest[] {
 
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState<PageRoute>(
-    () => parseHashRoute().route
+    () => parseHashRoute(window.location.hash).route
   );
   const [focusSectionId, setFocusSectionId] = useState<string | null>(
-    () => parseHashRoute().sectionId || null
+    () => parseHashRoute(window.location.hash).sectionId || null
   );
   const [presetTreatment, setPresetTreatment] = useState<string | undefined>(
     undefined
@@ -62,7 +47,7 @@ export default function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      const parsed = parseHashRoute();
+      const parsed = parseHashRoute(window.location.hash);
       setCurrentRoute(parsed.route);
       setFocusSectionId(parsed.sectionId || null);
       if (!parsed.sectionId) {
@@ -72,6 +57,13 @@ export default function App() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [currentRoute]);
 
   const handleNavigate = useCallback((route: PageRoute, sectionId?: string) => {
     const nextHash = sectionId ? `#${route}/${sectionId}` : `#${route}`;
@@ -138,6 +130,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+        <ScrollProgress />
+        <CustomCursor />
+
         <Header
           currentRoute={currentRoute}
           onNavigate={handleNavigate}
@@ -151,7 +146,8 @@ export default function App() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+              onAnimationComplete={() => ScrollTrigger.refresh()}
             >
               {currentRoute === 'home' && (
                 <HomePage
@@ -169,7 +165,10 @@ export default function App() {
                 />
               )}
               {currentRoute === 'doctors' && (
-                <DoctorsPage onConsultDoctor={handleConsultDoctor} />
+                <DoctorsPage
+                  focusDoctorId={focusSectionId}
+                  onConsultDoctor={handleConsultDoctor}
+                />
               )}
               {currentRoute === 'gallery' && <GalleryPage />}
               {currentRoute === 'contact' && (
